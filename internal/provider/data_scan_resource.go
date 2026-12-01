@@ -142,7 +142,7 @@ func (r *DataScanResource) Schema(ctx context.Context, req resource.SchemaReques
 				},
 			},
 			"process_delay_hours": schema.Int64Attribute{
-				MarkdownDescription: "Hours to wait after a period closes before checking it, 0-24. Defaults to a value " +
+				MarkdownDescription: "Hours to wait after a period closes before checking it, 0-168. Defaults to a value " +
 					"based on the frequency. Updated in place.",
 				Optional:      true,
 				Computed:      true,
@@ -225,8 +225,8 @@ func (r *DataScanResource) ValidateConfig(ctx context.Context, req resource.Vali
 		}
 	}
 	if !cfg.ProcessDelayHours.IsUnknown() && !cfg.ProcessDelayHours.IsNull() {
-		if d := cfg.ProcessDelayHours.ValueInt64(); d < 0 || d > 24 {
-			resp.Diagnostics.AddAttributeError(path.Root("process_delay_hours"), "Invalid process_delay_hours", "Use 0-24.")
+		if d := cfg.ProcessDelayHours.ValueInt64(); d < 0 || d > 168 {
+			resp.Diagnostics.AddAttributeError(path.Root("process_delay_hours"), "Invalid process_delay_hours", "Use 0-168.")
 		}
 	}
 	if !cfg.Type.IsUnknown() && !cfg.Type.IsNull() && !slices.Contains(masthead.DataScanTypes, cfg.Type.ValueString()) {
