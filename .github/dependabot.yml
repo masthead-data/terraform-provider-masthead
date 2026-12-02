@@ -1,11 +1,39 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
+# Version updates for Go modules and GitHub Actions come in one grouped PR a month, 7 days after a release
+# (supply-chain cooldown). Security updates are grouped per ecosystem and ignore the cooldown.
 version: 2
-updates:
-  - package-ecosystem: "gomod" # See documentation for possible values
-    directory: "/" # Location of package manifests
+
+multi-ecosystem-groups:
+  dependencies:
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+
+updates:
+  # Go modules: the provider and the docs tooling
+  - package-ecosystem: "gomod"
+    directories:
+      - "/"
+      - "/tools"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "dependencies"
+    cooldown:
+      default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
+  # GitHub Actions in .github/workflows (ci.yml, release.yml)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    patterns:
+      - "*"
+    multi-ecosystem-group: "dependencies"
+    cooldown:
+      default-days: 7
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
