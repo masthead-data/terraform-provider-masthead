@@ -18,6 +18,9 @@ const HostURL string = "https://metadata.mastheadata.com"
 // TokenEnvVar - Environment variable for the Masthead API token
 const TokenEnvVar string = "MASTHEAD_API_TOKEN"
 
+// HostURLEnvVar - Environment variable that overrides HostURL, e.g. to point the provider's tests at a mock API
+const HostURLEnvVar string = "MASTHEAD_HOST_URL"
+
 type Client struct {
 	HostURL        string
 	HTTPClient     *http.Client
@@ -43,6 +46,10 @@ func NewClient(token *string, timeout time.Duration) (*Client, error) {
 		HostURL:       HostURL,
 		productsCache: make(map[string]*DataProduct),
 		domainsCache:  make(map[string]*DataDomain),
+	}
+
+	if host := os.Getenv(HostURLEnvVar); host != "" {
+		c.HostURL = host
 	}
 
 	if token != nil {
