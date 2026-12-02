@@ -22,13 +22,27 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # The provider tests run the real terraform binary (terraform-plugin-testing); the wrapper script breaks that.
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
 
       - name: Verify gofmt
         run: test -z "$(gofmt -l .)"
 
-      - name: Run unit tests
+      - name: Verify go.mod and go.sum are tidy
+        run: go mod tidy -diff
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      # Client tests use a mock HTTP API; provider tests run Terraform (plan, apply, import, destroy) against it.
+      # Neither needs Masthead credentials; TestAcc* tests skip without TF_ACC.
+      - name: Run unit and provider tests
         run: go test -v -cover ./...
 
       - name: Verify provider example formatting
