@@ -272,14 +272,15 @@ func (r *DataScanResource) Configure(ctx context.Context, req resource.Configure
 	r.client = client
 }
 
-// toState maps an API scan onto the model. Description stays null when the config leaves it out.
+// toState maps an API scan onto m, which holds the plan or prior state. An empty description or label map
+// keeps the null or empty value m already has, so neither shows a diff.
 func toState(scan *masthead.DataScan, m *DataScanResourceModel) {
 	m.ID = types.StringValue(strconv.FormatInt(scan.ID, 10))
 	m.Name = types.StringValue(scan.Name)
 	if scan.Description != nil && *scan.Description != "" {
 		m.Description = types.StringValue(*scan.Description)
-	} else {
-		m.Description = types.StringNull()
+	} else if m.Description.IsUnknown() || m.Description.ValueString() != "" {
+		m.Description = types.StringNull() // keeps a configured "" as is
 	}
 	if scan.Table != nil {
 		m.Table = types.StringValue(*scan.Table)
@@ -297,9 +298,11 @@ func toState(scan *masthead.DataScan, m *DataScanResourceModel) {
 	m.Project = types.StringValue(scan.Project)
 	m.Type = types.StringValue(scan.Type)
 	m.Severity = types.StringPointerValue(scan.Severity)
-	// no labels reads as null, so a config without labels shows no diff
+	// no labels reads as null, so a config without labels shows no diff; a configured {} stays as is
 	if len(scan.Labels) == 0 {
-		m.Labels = types.MapNull(types.StringType)
+		if m.Labels.IsUnknown() || len(m.Labels.Elements()) > 0 {
+			m.Labels = types.MapNull(types.StringType)
+		}
 	} else {
 		labels := make(map[string]attr.Value, len(scan.Labels))
 		for k, v := range scan.Labels {
@@ -378,17 +381,15 @@ func (r *DataScanResource) Create(ctx context.Context, req resource.CreateReques
 		inactive := false
 		paused, err := r.client.UpdateDataScan(scan.ID, masthead.DataScanUpdateRequest{Active: &inactive})
 		if err != nil {
+			// keep the scan in state (tainted) so the next apply replaces it instead of creating a duplicate
 			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Created data scan %d but couldn't pause it: %s", scan.ID, err))
-			return
+		} else {
+			scan = paused
 		}
-		scan = paused
 	}
 
 	state := plan
 	toState(scan, &state)
-	if plan.Description.IsNull() {
-		state.Description = types.StringNull()
-	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 

@@ -10,9 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`masthead_data_scan` resource**: manages Masthead data scans through `/clientApi/data-scans`. A create dry-runs the scan first, so contract errors fail the apply before anything is created. `name`, `table`, `schedule`, `schedule_timezone`, `frequency` and `type` force replacement (the API resets history when they change); `description`, `process_delay_hours`, `active`, `severity` and `labels` update in place. The periods come from `schedule` (a five-field cron or `@daily` and the like, in `schedule_timezone`, default UTC) or `frequency`, its UTC shorthand: set one of them; both are read back. `type` is `ANALYSIS` (the default, a learned range) or `ANALYSIS_WITH_THRESHOLD` (limits from each row's `lower_threshold` / `upper_threshold`); `severity` is `P1`-`P5` and applies to new incidents. Import by scan ID.
-- **`masthead_data_scan` data source**: reads a data scan by `id` or by `name`.
-
 ### Changed
 
 ### Deprecated
@@ -22,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [0.4.0] - 2026-12-02
+
+### Added
+
+- **`masthead_data_scan` resource**: manages Masthead data scans through `/clientApi/data-scans`. A create dry-runs the scan first, so contract errors fail the apply before anything is created. `name`, `table`, `schedule`, `schedule_timezone`, `frequency` and `type` force replacement (the API resets history when they change); `description`, `process_delay_hours`, `active`, `severity` and `labels` update in place. The periods come from `schedule` (a five-field cron or `@daily` and the like, in `schedule_timezone`, default UTC) or `frequency`, its UTC shorthand: set one of them; both are read back. `type` is `ANALYSIS` (the default, a learned range) or `ANALYSIS_WITH_THRESHOLD` (limits from each row's `lower_threshold` / `upper_threshold`); `severity` is `P1`-`P5` and applies to new incidents. Import by scan ID.
+- **`masthead_data_scan` data source**: reads a data scan by `id` or by `name`.
 
 ## [0.3.0] - 2026-08-14
 
@@ -64,7 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of `terraform-provider-masthead`
 - Added `masthead_user` resource and data source
 
-[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.1.0...v0.2.0
