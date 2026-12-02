@@ -1,0 +1,26 @@
+---
+page_title: "Provider: Masthead"
+description: |-
+  Manage Masthead users, data domains, data products and data scans.
+---
+
+# Masthead Provider
+
+The Masthead provider manages [Masthead](https://mastheadata.com) resources as code: users, data domains,
+data products and data scans.
+
+## Authentication
+
+The provider authenticates with a Masthead API token. To create one, sign in to Masthead and go to
+**Settings / API Tokens**. Pass the token in `api_token`, or set the `MASTHEAD_API_TOKEN` environment variable
+and leave `api_token` out; keep it out of version control either way.
+
+```shell
+export MASTHEAD_API_TOKEN="..."
+```
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}

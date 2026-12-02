@@ -38,7 +38,7 @@ Thanks for your interest in contributing to the Masthead Data Terraform Provider
    }
    ```
 
-4. Run the test resources deployment:
+4. Check the provider configuration against the API, then copy the examples from `examples/resources/` you need next to it and plan them:
 
    ```shell
    terraform -chdir=examples/provider init
