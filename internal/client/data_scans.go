@@ -2,6 +2,7 @@ package masthead
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -166,6 +167,18 @@ func (c *Client) writeDataScan(method, url string, payload any) (*dataScanWriteR
 		return nil, err
 	}
 	return &out, nil
+}
+
+// dataScanTableEmpty is part of the API's 400 message for a scan table without rows in the backfill window:
+// "`project.dataset.table` returned no rows with timestamp >= 2026-11-19. Masthead backfills from ...".
+const dataScanTableEmpty = "returned no rows with timestamp"
+
+// IsDataScanTableEmpty reports whether err is the API's 400 for a scan table that has no rows in the backfill window
+// yet, for example while the job that fills it is still running.
+func IsDataScanTableEmpty(err error) bool {
+	var httpErr *HTTPError
+	return errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusBadRequest &&
+		strings.Contains(httpErr.Error(), dataScanTableEmpty)
 }
 
 // ValidateDataScan dry-runs a create: the API checks the table and its rows against the scan contract and
