@@ -28,10 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`masthead_data_scan` create waits for the scan table's rows**: when the create's dry run fails because the table has no rows yet (for example, a backfill `google_bigquery_job` in the same apply hasn't committed), the provider retries every 30 s for up to 30 min instead of failing the first apply. Any other error still fails at once.
 
-### Changed
-
-- Dependency updates, including `go.opentelemetry.io/otel` v1.47.0.
-
 ## [0.4.0] - 2026-12-02
 
 ### Added
