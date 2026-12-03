@@ -18,8 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`masthead_data_scan` create waits for the scan table's rows**: a create no longer fails when the scan table is still empty, for example because a `google_bigquery_job` in the same apply returns before its rows land. While the API answers that the table returned no rows, the create dry-runs the scan again every 30 seconds for up to 30 minutes, then fails with the last error. Any other error still fails at once.
-
 ### Security
 
 ## [0.4.1] - 2026-12-03
