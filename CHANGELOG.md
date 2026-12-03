@@ -18,9 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`masthead_data_scan` create waits for the scan table's rows**: a create no longer fails when the scan table is still empty, for example because a `google_bigquery_job` in the same apply returns before its rows land. While the API answers that the table returned no rows, the create dry-runs the scan again every 30 seconds for up to 30 minutes, then fails with the last error. Any other error still fails at once.
-
 ### Security
+
+## [0.4.1] - 2026-12-03
+
+### Fixed
+
+- **`masthead_data_scan` create waits for the scan table's rows**: when the create's dry run fails because the table has no rows yet (for example, a backfill `google_bigquery_job` in the same apply hasn't committed), the provider retries every 30 s for up to 30 min instead of failing the first apply. Any other error still fails at once.
 
 ## [0.4.0] - 2026-12-02
 
@@ -70,7 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of `terraform-provider-masthead`
 - Added `masthead_user` resource and data source
 
-[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.2.0...v0.2.1
