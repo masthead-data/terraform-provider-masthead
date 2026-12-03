@@ -3,12 +3,12 @@
 page_title: "masthead_data_scan Resource - masthead"
 subcategory: ""
 description: |-
-  Manages a Masthead data scan: a BigQuery table of metric rows (table_reference, rule_name, timestamp, value) that Masthead checks for anomalies every period. Creating a scan first dry-runs it, so contract errors fail the apply before anything is created. Changing name, table, schedule, schedule_timezone, frequency or type replaces the scan, which drops its history and incidents.
+  Manages a Masthead data scan: a BigQuery table of metric rows (table_reference, rule_name, timestamp, value) that Masthead checks for anomalies every period. Creating a scan first dry-runs it, so contract errors fail the apply before anything is created. While the scan table has no rows yet, for example because a job in the same apply is still filling it, the create checks again every 30 seconds for up to 30 minutes. Changing name, table, schedule, schedule_timezone, frequency or type replaces the scan, which drops its history and incidents.
 ---
 
 # masthead_data_scan (Resource)
 
-Manages a Masthead data scan: a BigQuery table of metric rows (`table_reference`, `rule_name`, `timestamp`, `value`) that Masthead checks for anomalies every period. Creating a scan first dry-runs it, so contract errors fail the apply before anything is created. Changing `name`, `table`, `schedule`, `schedule_timezone`, `frequency` or `type` replaces the scan, which drops its history and incidents.
+Manages a Masthead data scan: a BigQuery table of metric rows (`table_reference`, `rule_name`, `timestamp`, `value`) that Masthead checks for anomalies every period. Creating a scan first dry-runs it, so contract errors fail the apply before anything is created. While the scan table has no rows yet, for example because a job in the same apply is still filling it, the create checks again every 30 seconds for up to 30 minutes. Changing `name`, `table`, `schedule`, `schedule_timezone`, `frequency` or `type` replaces the scan, which drops its history and incidents.
 
 ## Example Usage
 

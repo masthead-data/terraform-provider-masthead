@@ -194,3 +194,29 @@ func TestCreateDataScanSendsSchedule(t *testing.T) {
 		t.Fatal("shorthand mapping")
 	}
 }
+
+// Only the API's 400 for a scan table without rows counts as empty; another status or another 400 does not.
+func TestIsDataScanTableEmpty(t *testing.T) {
+	empty := `{"success":false,"error":"` + "`p.dq.orders`" + ` returned no rows with timestamp >= 2026-11-19. ` +
+		`Masthead backfills from 2026-11-19, so the table needs data in that window.","path":"/clientApi/data-scans"}`
+	for _, tc := range []struct {
+		name   string
+		status int
+		body   string
+		want   bool
+	}{
+		{"empty table", http.StatusBadRequest, empty, true},
+		{"other 400", http.StatusBadRequest, `{"success":false,"error":"2 row(s) have NULL in table_reference"}`, false},
+		{"same text, not a 400", http.StatusInternalServerError, empty, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := &HTTPError{StatusCode: tc.status, err: formatAPIError(tc.status, []byte(tc.body))}
+			if got := IsDataScanTableEmpty(err); got != tc.want {
+				t.Fatalf("IsDataScanTableEmpty(%v) = %v, want %v", err, got, tc.want)
+			}
+		})
+	}
+	if IsDataScanTableEmpty(nil) {
+		t.Fatal("nil error counts as empty")
+	}
+}

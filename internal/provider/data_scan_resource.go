@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -19,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 	masthead "github.com/masthead-data/terraform-provider-masthead/internal/client"
 )
 
@@ -64,6 +66,13 @@ var (
 
 const labelsMax = 64
 
+// A scan table filled by a job in the same apply can still be empty when the scan is created, so the create dry-runs
+// it again every dataScanRowsRetryInterval while the API answers that it has no rows, for up to dataScanRowsWaitTimeout.
+const dataScanRowsWaitTimeout = 30 * time.Minute
+
+// a var so tests can shorten it
+var dataScanRowsRetryInterval = 30 * time.Second
+
 func (r *DataScanResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_data_scan"
 }
@@ -83,7 +92,9 @@ func (r *DataScanResource) Schema(ctx context.Context, req resource.SchemaReques
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages a Masthead data scan: a BigQuery table of metric rows (`table_reference`, `rule_name`, " +
 			"`timestamp`, `value`) that Masthead checks for anomalies every period. Creating a scan first dry-runs it, " +
-			"so contract errors fail the apply before anything is created. Changing `name`, `table`, `schedule`, " +
+			"so contract errors fail the apply before anything is created. While the scan table has no rows yet, for " +
+			"example because a job in the same apply is still filling it, the create checks again every 30 seconds " +
+			"for up to 30 minutes. Changing `name`, `table`, `schedule`, " +
 			"`schedule_timezone`, `frequency` or `type` replaces the scan, which drops its history and incidents.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -360,7 +371,7 @@ func (r *DataScanResource) Create(ctx context.Context, req resource.CreateReques
 
 	// Dry run first: contract errors (missing access, wrong columns, too little history) fail here,
 	// before a scan exists.
-	summary, err := r.client.ValidateDataScan(body)
+	summary, err := r.validateWhenRowsLand(ctx, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Data scan validation failed",
 			fmt.Sprintf("Masthead can't create scan %q on %s: %s", body.Name, body.Table, err))
@@ -391,6 +402,28 @@ func (r *DataScanResource) Create(ctx context.Context, req resource.CreateReques
 	state := plan
 	toState(scan, &state)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+// validateWhenRowsLand dry-runs the scan, and again every dataScanRowsRetryInterval while the API answers that the
+// scan table has no rows yet, for up to dataScanRowsWaitTimeout. Any other error returns at once.
+func (r *DataScanResource) validateWhenRowsLand(ctx context.Context, body masthead.DataScanCreateRequest) (*masthead.DataScanSummary, error) {
+	deadline := time.Now().Add(dataScanRowsWaitTimeout)
+	for {
+		summary, err := r.client.ValidateDataScan(body)
+		if !masthead.IsDataScanTableEmpty(err) {
+			return summary, err
+		}
+		if time.Now().Add(dataScanRowsRetryInterval).After(deadline) {
+			return nil, fmt.Errorf("%w (waited %s for rows)", err, dataScanRowsWaitTimeout)
+		}
+		tflog.Info(ctx, fmt.Sprintf("Data scan table %s is empty, retrying in %s", body.Table, dataScanRowsRetryInterval),
+			map[string]any{"name": body.Name})
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("%w (stopped waiting for rows: %s)", err, ctx.Err())
+		case <-time.After(dataScanRowsRetryInterval):
+		}
+	}
 }
 
 func (r *DataScanResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
