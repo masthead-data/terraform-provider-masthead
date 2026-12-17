@@ -16,6 +16,8 @@ updates:
     patterns:
       - "*"
     multi-ecosystem-group: "dependencies"
+    allow:
+      - dependency-type: "all"
     cooldown:
       default-days: 7
     groups:
