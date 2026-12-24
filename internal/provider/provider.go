@@ -144,6 +144,7 @@ func (p *mastheadProvider) Resources(ctx context.Context) []func() resource.Reso
 		NewDataDomainResource,
 		NewDataProductResource,
 		NewDataScanResource,
+		NewServiceAccountResource,
 	}
 }
 

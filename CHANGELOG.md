@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`masthead_service_account` resource**: registers a Google Cloud service account for the Masthead MCP server through `/clientApi/service-accounts`. An account is read-only unless `read_only = false`, and `enabled = false` stops it from signing in. `description`, `read_only` and `enabled` update in place; `email` forces replacement. Import by email.
+
 ### Changed
 
 ### Deprecated
