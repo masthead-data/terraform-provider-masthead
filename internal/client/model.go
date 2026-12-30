@@ -128,3 +128,42 @@ type DataProductListResponse struct {
 	Error        error         `json:"error,omitempty"`
 	Message      error         `json:"message,omitempty"`
 }
+
+// ServiceAccount represents a Google Cloud service account that may sign in to the Masthead MCP server
+type ServiceAccount struct {
+	ID          string  `json:"id"`
+	Email       string  `json:"email"`
+	Description *string `json:"description"`
+	ReadOnly    bool    `json:"readOnly"`
+	Enabled     bool    `json:"enabled"`
+}
+
+// ServiceAccountCreateRequest represents the request to register a service account
+type ServiceAccountCreateRequest struct {
+	Email       string  `json:"email"`
+	Description *string `json:"description,omitempty"`
+	ReadOnly    bool    `json:"readOnly"`
+}
+
+// ServiceAccountUpdateRequest replaces every editable field: the API requires both flags, and a missing description
+// clears it
+type ServiceAccountUpdateRequest struct {
+	Description *string `json:"description,omitempty"`
+	ReadOnly    bool    `json:"readOnly"`
+	Enabled     bool    `json:"enabled"`
+}
+
+// ServiceAccountResponse represents the response from the create/update service account API
+type ServiceAccountResponse struct {
+	ServiceAccount ServiceAccount `json:"value"`
+}
+
+// ServiceAccountListResponse represents the response from the list service accounts API
+type ServiceAccountListResponse struct {
+	ServiceAccounts []ServiceAccount `json:"values"`
+}
+
+// SuccessResponse represents the response from an API that returns only whether it succeeded
+type SuccessResponse struct {
+	Success bool `json:"success"`
+}
