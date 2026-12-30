@@ -10,8 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **`masthead_service_account` resource**: registers a Google Cloud service account for the Masthead MCP server through `/clientApi/service-accounts`. An account is read-only unless `read_only = false`, and `enabled = false` stops it from signing in. `description`, `read_only` and `enabled` update in place; `email` forces replacement. Import by email.
-
 ### Changed
 
 ### Deprecated
@@ -21,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [0.5.0] - 2026-12-30
+
+### Added
+
+- **`masthead_service_account` resource**: registers a Google Cloud service account for the Masthead MCP server through `/clientApi/service-accounts`. An account is read-only unless `read_only = false`, and `enabled = false` stops it from signing in. `description`, `read_only` and `enabled` update in place; `email` forces replacement. Import by email.
 
 ## [0.4.1] - 2026-12-03
 
@@ -76,7 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of `terraform-provider-masthead`
 - Added `masthead_user` resource and data source
 
-[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/masthead-data/terraform-provider-masthead/compare/v0.2.1...v0.3.0
